@@ -179,7 +179,12 @@ export function status(m: any, d?: any): string {
 export function matchTtl(d: any): number {
   const st = status({ date: d.date, score: d.score }, d);
   if (st === 'live' || st === 'due') return 15000;
-  if (st === 'final') return 3 * 24 * 3600e3; // beendete Spiele ändern sich praktisch nicht mehr
+  if (st === 'final') {
+    // Beendete Spiele ändern sich praktisch nicht mehr. In der ersten Woche alle 3 Tage
+    // neu holen (falls FISG nachträglich korrigiert), danach 90 Tage behalten.
+    const ago = d.date ? minutesBetween(d.date, nowLocalIso()) : 0;
+    return ago > 7 * 24 * 60 ? 90 * 24 * 3600e3 : 3 * 24 * 3600e3;
+  }
   const until = d.date ? -minutesBetween(d.date, nowLocalIso()) : 1e9;
   return until < 90 ? 30000 : until < 24 * 60 ? 5 * 60e3 : 30 * 60e3;
 }

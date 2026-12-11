@@ -65,6 +65,19 @@ Jede dieser Seiten hat „Merken“ und „Link teilen“.
   select cron.schedule('fisg-cache-cleanup', '0 4 * * *', 'select public.fisg_cache_cleanup()');
   ```
 
+## Backfill (Cache vorab füllen)
+
+Damit Team- und Spielerseiten sofort laden, lassen sich alle bisherigen Spiele eines Zeitraums vorab in den Cache holen:
+
+```bash
+deno run -A scripts/backfill.ts 2026-08-01 2027-07-31 > backfill.ndjson
+SUPABASE_ACCESS_TOKEN=sbp_... python3 scripts/backfill_load.py <PROJECT-REF> backfill.ndjson
+```
+
+fisg.it antwortet nach rund 30 schnellen Abrufen mit HTTP 429, das Skript holt deshalb ein Spiel nach dem anderen mit Pause (etwa 5 Minuten pro Saison). Bricht es ab, mit der bisherigen Datei als drittem Argument fortsetzen: `backfill.ts <von> <bis> backfill.ndjson >> backfill2.ndjson`.
+
+Beendete Spiele, die älter als eine Woche sind, bleiben 90 Tage im Cache, jüngere 3 Tage (falls FISG nachträglich korrigiert).
+
 ## Lokal entwickeln
 
 ```bash
