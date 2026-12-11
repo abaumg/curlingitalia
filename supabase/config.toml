@@ -1,0 +1,17 @@
+# Ausschnitt der Supabase-Konfiguration für dieses Projekt.
+# `supabase init` erzeugt eine vollständige Datei; diese Werte sind die relevanten.
+project_id = "curling-live"
+
+[auth]
+site_url = "https://curling.bmgn.rs"
+additional_redirect_urls = ["https://curling.bmgn.rs", "http://localhost:5173"]
+# Jede:r Besucher:in bekommt automatisch einen anonymen Account für die Favoriten
+enable_anonymous_sign_ins = true
+
+[auth.email]
+enable_signup = true
+enable_confirmations = true
+
+# Die Ergebnisse sind öffentlich, deshalb ist für den Abruf kein JWT nötig
+[functions.fisg]
+verify_jwt = false

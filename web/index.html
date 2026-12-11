@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Curling Live · Italia</title>
+<meta name="theme-color" content="#eef4f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1420" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%231d64b0'/><circle cx='16' cy='16' r='10.5' fill='white'/><circle cx='16' cy='16' r='7' fill='%23c8202f'/><circle cx='16' cy='16' r='3' fill='white'/></svg>">
+<style>
+:root{
+  --ice:#eef4f9;--surface:#fff;--ink:#13294b;--muted:#5b6b82;--faint:#9aa6b6;--line:#e4ebf2;
+  --blue:#1d64b0;--red:#c8202f;--yellow:#efbd1d;--gold:#d99a00;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --pebble:radial-gradient(circle at 1px 1px,rgba(19,41,75,.07) 1px,transparent 1.4px) 0 0/13px 13px;
+}
+@media (prefers-color-scheme:dark){:root{
+  --ice:#0b1420;--surface:#122030;--ink:#e3ecf6;--muted:#93a3b8;--faint:#5f7088;--line:#1e2f44;--blue:#5aa0ec;
+  --pebble:radial-gradient(circle at 1px 1px,rgba(255,255,255,.05) 1px,transparent 1.4px) 0 0/13px 13px;
+}}
+*{box-sizing:border-box}
+html,body{margin:0;color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+body{background:var(--pebble),var(--ice);min-height:100vh}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--blue);text-decoration:none}
+.wrap{max-width:680px;margin:0 auto;padding:0 18px}
+
+/* ---------- Kopf */
+header{padding:22px 0 0;position:relative;overflow:hidden}
+header>.wrap{position:relative;z-index:1}
+.brand{display:flex;align-items:center;gap:12px}
+.brand svg{flex:none}
+.brand h1{font:700 26px/1 var(--serif);letter-spacing:.2px;margin:0}
+.brand h1 small{display:block;font:600 11px/1.6 system-ui,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);margin-top:4px}
+.brand .sp{flex:1}
+.ibtn{border:0;background:var(--surface);border-radius:50%;width:40px;height:40px;display:inline-grid;place-items:center;color:var(--ink);box-shadow:0 1px 2px rgba(19,41,75,.08);position:relative}
+.ibtn .badge{position:absolute;top:-2px;right:-2px;background:var(--gold);color:#fff;font-size:10px;font-weight:700;border-radius:9px;min-width:17px;height:17px;display:grid;place-items:center;padding:0 4px}
+.ibtn.on{background:var(--ink);color:var(--surface)}
+[hidden]{display:none!important}
+/* Wasserzeichen-Haus rechts oben */
+header::after{content:"";position:absolute;right:-90px;top:-110px;width:260px;height:260px;border-radius:50%;pointer-events:none;opacity:.07;
+  background:radial-gradient(circle,transparent 0 16%,var(--red) 16% 34%,transparent 34% 52%,var(--blue) 52% 70%,transparent 70%)}
+
+nav{display:flex;gap:22px;margin-top:22px;border-bottom:1px solid var(--line)}
+nav button{border:0;background:none;padding:0 0 11px;font-weight:600;font-size:15px;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}
+nav button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--red)}
+
+/* ---------- Suche/Filter */
+.panel{background:var(--surface);border-radius:16px;padding:14px;margin-top:14px;box-shadow:0 1px 2px rgba(19,41,75,.06)}
+.panel input,.panel select{width:100%;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:9px 12px}
+.panel .chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.chip{border:1px solid var(--line);background:none;border-radius:999px;padding:4px 11px;font-size:13px;color:var(--muted)}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.panel .reset{border:0;background:none;color:var(--blue);font-size:13px;padding:8px 0 0}
+
+/* ---------- Überschriften */
+.label{display:flex;align-items:center;gap:10px;margin:30px 2px 12px;font:600 11px/1 system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.label::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+.label.live{color:var(--red)}
+.pulse{width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 0 0 rgba(200,32,47,.5);animation:ring 1.8s infinite}
+@keyframes ring{70%{box-shadow:0 0 0 7px rgba(200,32,47,0)}100%{box-shadow:0 0 0 0 rgba(200,32,47,0)}}
+.day{font:700 21px/1.2 var(--serif);margin:34px 2px 4px}
+.day small{font:500 13px system-ui,sans-serif;color:var(--faint);margin-left:6px}
+
+/* ---------- Live-Karten */
+.livecard{background:var(--surface);border-radius:18px;padding:16px 18px 14px;margin-bottom:12px;position:relative;overflow:hidden;box-shadow:0 1px 2px rgba(19,41,75,.06),0 8px 24px -12px rgba(19,41,75,.18)}
+.livecard::before{content:"";position:absolute;right:-46px;bottom:-46px;width:130px;height:130px;border-radius:50%;opacity:.06;pointer-events:none;
+  background:radial-gradient(circle,transparent 0 16%,var(--red) 16% 34%,transparent 34% 52%,var(--blue) 52% 70%,transparent 70%)}
+.livecard .top{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:var(--muted);margin-bottom:10px}
+.livecard .top b{color:var(--red);font-weight:700;letter-spacing:.06em}
+.livecard .tm{min-height:40px}
+.livecard .nm{font-size:17px}
+.livecard .sc{font-size:30px;min-width:40px}
+
+/* ---------- Spielzeilen */
+.venue{display:flex;align-items:baseline;gap:8px;margin:14px 2px 8px;color:var(--muted);font-size:14px}
+.venue b{color:var(--ink);font-weight:600}
+.venue .vs{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.box{background:var(--surface);border-radius:16px;overflow:hidden;box-shadow:0 1px 2px rgba(19,41,75,.06)}
+.comp{font:600 10.5px/1 system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);padding:14px 16px 2px}
+.m+.m{border-top:1px solid var(--line)}
+.comp+.m{border-top:0}
+.mr{display:flex;align-items:center;gap:14px;padding:11px 16px;cursor:pointer;outline:0}
+.mr:focus-visible{background:var(--ice)}
+.time{width:42px;flex:none;font-size:13px;color:var(--faint);font-variant-numeric:tabular-nums}
+.teams{flex:1;min-width:0}
+.tm{display:flex;align-items:center;gap:10px;min-height:27px}
+.st{width:11px;height:11px;border-radius:50%;flex:none;background:var(--line);box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
+.st.red{background:var(--red)}.st.yellow{background:var(--yellow)}
+.nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}
+.tm.lose .nm,.tm.lose .sc{color:var(--faint)}
+.tm.win .nm{font-weight:650}
+.sc{font-weight:700;font-size:17px;font-variant-numeric:tabular-nums;min-width:24px;text-align:right}
+.ham{font-size:9px;font-weight:800;color:var(--muted);border:1px solid var(--faint);border-radius:4px;padding:0 3px;line-height:13px}
+.fav{color:var(--gold);font-size:12px}
+.flash{animation:flash 2.6s ease-out}
+@keyframes flash{0%{background:rgba(239,189,29,.32)}100%{background:transparent}}
+
+/* End-Tabelle */
+.etab{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px;margin-top:10px;table-layout:fixed}
+.etab th{font:500 10.5px/1 system-ui,sans-serif;color:var(--faint);padding:0 0 6px;text-align:center}
+.etab td{text-align:center;padding:6px 0;border-top:1px solid var(--line);position:relative;color:var(--ink)}
+.etab th:first-child,.etab td.c{width:22px;text-align:left}
+.etab th.hc,.etab td.hc{width:20px;font:800 10px/1 system-ui,sans-serif;color:var(--muted)}
+.etab th:last-child,.etab td.sum{width:34px}
+.etab .st{display:inline-block;vertical-align:-1px}
+.etab td.p{font-weight:700}
+.etab td.z{color:var(--faint)}
+.etab td.sum{font-weight:800;border-left:1px solid var(--line)}
+.etab .now{background:rgba(200,32,47,.07)}
+.etab th.now{color:var(--red);font-weight:700}
+.more .etab{margin:0 0 8px}
+
+/* Aufgeklappt */
+.more{padding:0 16px 14px 72px;font-size:13px;color:var(--muted)}
+.more .acts{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px}
+.lnk{border:0;background:none;color:var(--blue);padding:0;font-size:13px}
+.star{border:0;background:none;padding:0 2px;color:var(--faint);font-size:15px;line-height:1}
+.star.on{color:var(--gold)}
+.lineup{display:grid;grid-template-columns:1fr 1fr;gap:2px 22px;margin-top:10px}
+.lineup .col>.st{margin:4px 0 6px}
+.pl{display:flex;align-items:center;gap:6px;min-height:26px;color:var(--ink);font-size:14px}
+.pl i{font-style:normal;color:var(--faint);font-size:11px;width:16px}
+.pl span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl em{font-style:normal;font-size:9px;font-weight:800;color:var(--muted);margin-left:4px;letter-spacing:.05em}
+
+/* Leer & Hinweise */
+.calm{display:flex;align-items:center;gap:18px;background:var(--surface);border-radius:18px;padding:18px;box-shadow:0 1px 2px rgba(19,41,75,.06)}
+.calm p{margin:0;color:var(--muted);font-size:14px}
+.calm p b{display:block;color:var(--ink);font:700 18px/1.3 var(--serif);margin-bottom:2px}
+.empty{text-align:center;color:var(--muted);padding:40px 10px;font-size:14px}
+.empty b{display:block;font:700 18px var(--serif);color:var(--ink);margin:10px 0 4px}
+.btn{border:0;background:var(--ink);color:var(--surface);border-radius:999px;padding:9px 18px;font-weight:600;font-size:14px}
+.btn.ghost{background:none;color:var(--blue);display:block;margin:18px auto 0}
+.err{background:#fdecec;color:#9b1c1c;border-radius:12px;padding:10px 14px;margin-top:14px;font-size:14px}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite;vertical-align:-2px}
+@keyframes spin{to{transform:rotate(360deg)}}
+footer{margin:48px 0 28px;text-align:center;color:var(--faint);font-size:12px}
+footer .hog{height:2px;background:linear-gradient(90deg,transparent,var(--red) 20%,var(--red) 80%,transparent);opacity:.35;margin-bottom:14px}
+
+/* Detailseiten (Permalinks) */
+.vsl{font-size:12px;color:var(--faint);font-weight:500}
+.res{font:700 10px/1 system-ui,sans-serif;border-radius:4px;padding:3px 5px;background:var(--line);color:var(--muted)}
+.res.S{background:#e2f3e7;color:#1d7a3a}.res.N{background:#fbe6e8;color:var(--red)}
+.time br+*{display:none}
+.ent{margin-top:22px}
+.back{font-size:14px;color:var(--muted)}
+.kind{font:600 11px/1 system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--red);margin:20px 2px 6px}
+.ent h2{font:700 30px/1.15 var(--serif);margin:0 2px}
+.ent .sub{color:var(--muted);font-size:14px;margin:6px 2px 0}
+.ent .acts{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.pill{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 14px;font-size:14px;font-weight:600;color:var(--ink)}
+.pill.on{border-color:var(--gold);color:var(--gold)}
+.tl{color:inherit}
+.tl:hover{text-decoration:underline}
+.venue a{color:inherit}
+.matchpage .lineup{margin-top:14px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--surface);padding:8px 16px;border-radius:999px;font-size:14px;z-index:40}
+
+/* Favoriten-Fenster */
+.sheet{position:fixed;inset:0;z-index:30;display:none}
+.sheet.open{display:block}
+.sheet .back{position:absolute;inset:0;background:rgba(11,20,32,.4)}
+.sheet .pane{position:absolute;right:0;top:0;bottom:0;width:min(400px,100vw);background:var(--pebble),var(--ice);overflow:auto;padding:20px 18px 28px}
+.sheet .hd{display:flex;align-items:center;margin-bottom:6px}
+.sheet .hd h2{font:700 22px var(--serif);margin:0;flex:1}
+.sheet h3{font:600 11px system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin:22px 2px 8px}
+.li{display:flex;align-items:center;gap:10px;padding:11px 14px;background:var(--surface)}
+.li:first-of-type{border-radius:14px 14px 0 0}.li:last-of-type{border-radius:0 0 14px 14px}.li:only-of-type{border-radius:14px}
+.li+.li{border-top:1px solid var(--line)}
+.li span,.li a{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
+.li button{border:0;background:none;color:var(--faint);font-size:18px;line-height:1}
+.li.muted{color:var(--faint);font-size:14px}
+.card{background:var(--surface);border-radius:14px;padding:14px;font-size:14px;color:var(--muted)}
+.card b{color:var(--ink)}
+.card form{display:flex;gap:8px;margin-top:10px}
+.card input{flex:1;min-width:0;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 14px}
+.status{font-size:13px;margin-bottom:6px}.status.error{color:var(--red)}
+
+@media (max-width:560px){
+  .wrap{padding:0 14px}
+  nav{gap:18px}
+  .mr{gap:10px;padding:11px 14px}
+  .time{width:38px}
+  .more{padding-left:14px}
+  .livecard .nm{font-size:16px}.livecard .sc{font-size:26px}
+  .etab{font-size:13px}.etab th:last-child,.etab td.sum{width:28px}
+  .lineup{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand">
+      <svg width="42" height="42" viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="20" fill="#1d64b0"/><circle cx="21" cy="21" r="14" fill="#fff"/><circle cx="21" cy="21" r="9.5" fill="#c8202f"/><circle cx="21" cy="21" r="4" fill="#fff"/><path d="M1 21h40M21 1v40" stroke="#13294b" stroke-opacity=".18" stroke-width=".8"/></svg>
+      <h1>Curling Live<small>Campionati italiani</small></h1>
+      <span class="sp"></span>
+      <button class="ibtn" id="btnSearch" aria-label="Suchen und filtern"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+      <button class="ibtn" id="btnFavs" aria-label="Favoriten"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="m12 2.8 2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg><span class="badge" id="favCount" hidden></span></button>
+    </div>
+    <div class="panel" id="panel" hidden>
+      <input type="search" id="q" placeholder="Team, Spieler:in oder Ort" autocomplete="off">
+      <div class="chips" id="leagues"></div>
+      <select id="arena"></select>
+      <button class="reset" id="reset">Zurücksetzen</button>
+    </div>
+    <nav role="tablist" id="nav">
+      <button role="tab" data-tab="plan">Spielplan</button>
+      <button role="tab" data-tab="results">Ergebnisse</button>
+      <button role="tab" data-tab="mine">Meine</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="errors"></div>
+  <section id="liveArea"></section>
+  <section id="list"><div class="empty"><span class="spin"></span></div></section>
+  <footer><div class="hog"></div>Daten: <a href="https://www.fisg.it/calendario-curling/" target="_blank" rel="noopener">FISG</a> · <span id="stamp"></span></footer>
+</main>
+
+<div class="sheet" id="sheet" aria-hidden="true">
+  <div class="back" data-close></div>
+  <div class="pane" role="dialog" aria-label="Favoriten">
+    <div class="hd"><h2>Favoriten</h2><button class="ibtn" data-close aria-label="Schließen">✕</button></div>
+    <div id="favBody"></div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>
+'use strict';
+// ============================================================ Konfiguration & Zustand
+const LS = { favs: 'cl.favs.v1', prefs: 'cl.prefs.v3', owner: 'cl.favs.owner' };
+const CFG = window.CURLING_CONFIG || {};
+const SB_URL = String(CFG.supabaseUrl || '').replace(/\/$/, '');
+const API = (CFG.functionsUrl ? String(CFG.functionsUrl).replace(/\/$/, '') : SB_URL ? SB_URL + '/functions/v1' : '') + '/fisg';
+const sb = SB_URL && CFG.supabaseKey && window.supabase ? window.supabase.createClient(SB_URL, CFG.supabaseKey) : null;
+
+const EMPTY_FAVS = () => ({ teams: {}, arenas: {}, players: {}, matches: {} });
+const load = (k, d) => { try { return Object.assign(d, JSON.parse(localStorage.getItem(k)) || {}); } catch { return d; } };
+let favs = load(LS.favs, EMPTY_FAVS());
+const prefs = load(LS.prefs, { tab: 'plan', leagues: [], arena: '' });
+const saveFavs = () => localStorage.setItem(LS.favs, JSON.stringify(favs));
+const savePrefs = () => localStorage.setItem(LS.prefs, JSON.stringify(prefs));
+
+let events = [];
+const details = {};
+const open = new Set(), lineupOpen = new Set();
+const showAll = { plan: false, results: false };
+let lastScores = {};
+let loading = false, tick = 0, lastUpdate = null;
+
+// ============================================================ Hilfen
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const norm = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const pad = (n) => String(n).padStart(2, '0');
+const isoDay = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const today = () => isoDay(new Date());
+const titleCase = (s) => String(s || '').toLowerCase().replace(/(^|[\s(/-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase());
+const DAYS = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
+const MONTHS = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+const dayName = (iso) => {
+  const rel = { [today()]: 'Heute', [isoDay(addDays(new Date(), 1))]: 'Morgen', [isoDay(addDays(new Date(), -1))]: 'Gestern' }[iso];
+  const d = new Date(iso + 'T12:00');
+  return { main: rel || DAYS[d.getDay()], sub: `${d.getDate()}. ${MONTHS[d.getMonth()]}${d.getFullYear() !== new Date().getFullYear() ? ' ' + d.getFullYear() : ''}` };
+};
+const shortDate = (iso) => { const d = new Date(iso); return `${d.getDate()}.${d.getMonth() + 1}.`; };
+const shortArena = (a) => String(a || '').split(' - ')[0];
+const town = (m) => String(m.city || '').replace(/\s*\([A-Z]{2}\)\s*$/, '');
+const time = (m) => (m.date || '').slice(11, 16);
+const STONE = `<svg width="64" height="54" viewBox="0 0 64 54" aria-hidden="true"><ellipse cx="32" cy="49" rx="26" ry="4" fill="currentColor" opacity=".08"/><path d="M8 34c0-11 10.7-18 24-18s24 7 24 18v3c0 6-10.7 10-24 10S8 43 8 37z" fill="#8a96a6"/><path d="M8 34c0 6 10.7 10 24 10s24-4 24-10" fill="none" stroke="#6c7889" stroke-width="2"/><ellipse cx="32" cy="27" rx="21" ry="8" fill="#c8202f"/><path d="M22 25c0-5 4-9 10-9h12a4 4 0 0 1 0 8H34" fill="none" stroke="#13294b" stroke-width="4" stroke-linecap="round"/></svg>`;
+
+// Saison: 1. August bis 31. Juli
+function seasonRange() {
+  const now = new Date(); const y = now.getMonth() >= 7 ? now.getFullYear() : now.getFullYear() - 1;
+  return [`${y}-08-01`, `${y + 1}-07-31`];
+}
+
+// ============================================================ Permalinks
+// #/spiel/<id>  #/team/<slug>  #/arena/<id>  #/spieler/<slug>
+const slug = (name) => norm(name).replace(/ /g, '-');
+const unslug = (s) => String(s || '').replace(/-/g, ' ');
+const link = { match: (id) => `#/spiel/${id}`, team: (name) => `#/team/${slug(name)}`, arena: (id) => `#/arena/${id}`, player: (name) => `#/spieler/${slug(name)}` };
+const ROUTES = { spiel: 'match', team: 'team', arena: 'arena', spieler: 'player' };
+function route() {
+  const [type, id] = location.hash.replace(/^#\/?/, '').split('/').map((x) => decodeURIComponent(x || ''));
+  return ROUTES[type] && id ? { type: ROUTES[type], id } : { type: 'home' };
+}
+
+// ============================================================ Spiele
+const statusOf = (m) => (details[m.id] && details[m.id].status) || m.status;
+const scoreOf = (m) => (details[m.id] && details[m.id].score) || m.score;
+const isLive = (m) => statusOf(m) === 'live';
+const teamsOf = (m) => { const d = details[m.id]; return [d && d.teams[0] ? d.teams[0].name : m.home, d && d.teams[1] ? d.teams[1].name : m.away]; };
+const teamKey = norm, playerKey = norm;
+const nFavs = () => Object.values(favs).reduce((n, o) => n + Object.keys(o || {}).length, 0);
+const stoneColor = (d, i) => (d && d.teams[i] && d.teams[i].stone) || (i ? 'yellow' : 'red');
+const hasTeam = (m, key) => [m.home, m.away, ...teamsOf(m)].some((n) => teamKey(n) === key);
+const hasPlayer = (m, key) => { const d = details[m.id]; return !!(d && d.teams.some((t) => t.lineup.some((p) => playerKey(p.name) === key))); };
+
+function isFav(m) {
+  if (favs.matches[m.id]) return true;
+  if ([m.home, m.away, ...teamsOf(m)].some((n) => favs.teams[teamKey(n)])) return true;
+  if (m.siteId && favs.arenas[m.siteId]) return true;
+  const d = details[m.id];
+  return !!(d && d.teams.some((t) => t.lineup.some((p) => favs.players[playerKey(p.name)])));
+}
+function visible() {
+  const terms = norm($('#q').value).split(' ').filter(Boolean);
+  return events.filter((m) => {
+    if (prefs.leagues.length && !prefs.leagues.includes(m.league)) return false;
+    if (prefs.arena && String(m.siteId) !== prefs.arena) return false;
+    if (!terms.length) return true;
+    const d = details[m.id];
+    const parts = [m.home, m.away, m.league, m.arena, m.city];
+    if (d) d.teams.forEach((t) => { parts.push(t.name); t.lineup.forEach((p) => parts.push(p.name)); });
+    const h = norm(parts.join(' '));
+    return terms.every((t) => h.includes(t));
+  });
+}
+function changedScore(m) { const p = lastScores[m.id], s = scoreOf(m); return !!(p && s && (p[0] !== s[0] || p[1] !== s[1])); }
+
+// Ende-Tabelle genau nach den FISG-Daten; „H“ = Hammer laut fisg.it
+function endTable(d, live) {
+  if (!d || d.teams.length !== 2) return '';
+  const [a, b] = d.teams;
+  const n = Math.max(d.endCount || 0, a.ends.length, b.ends.length);
+  const ee = a.extra !== '' || b.extra !== '';
+  const anyScore = [a, b].some((t) => t.ends.some((v) => v !== '') || t.extra !== '');
+  if (!anyScore && !live) return '';
+  const cur = live ? d.playedEnds : -1; // nächstes End (0-basiert)
+  let h = '<table class="etab"><thead><tr><th></th><th class="hc"></th>';
+  for (let i = 0; i < n; i++) h += `<th class="${i === cur ? 'now' : ''}">${i + 1}</th>`;
+  if (ee) h += '<th>EE</th>';
+  h += '<th>Σ</th></tr></thead><tbody>';
+  d.teams.forEach((t, k) => {
+    h += `<tr><td class="c"><i class="st ${stoneColor(d, k)}" title="${esc(t.name)}"></i></td><td class="hc" title="${t.hammer ? 'Hammer' : ''}">${t.hammer ? 'H' : ''}</td>`;
+    for (let i = 0; i < n; i++) { const v = t.ends[i] ?? ''; h += `<td class="${/^[1-9]/.test(v) ? 'p' : v !== '' ? 'z' : ''} ${i === cur ? 'now' : ''}">${esc(v)}</td>`; }
+    if (ee) h += `<td class="${/^[1-9]/.test(t.extra) ? 'p' : 'z'}">${esc(t.extra)}</td>`;
+    h += `<td class="sum">${t.total ?? (live ? t.ends.reduce((s, v) => s + (Number(v) || 0), 0) : '')}</td></tr>`;
+  });
+  return h + '</tbody></table>';
+}
+const endLabel = (d) => (d && d.playedEnds ? (d.playedEnds >= d.endCount ? 'ZUSATZEND' : `END ${d.playedEnds + 1}`) : 'LÄUFT');
+
+// Spiel aus Detaildaten, falls es nicht in der Saisonliste steht
+function eventFromDetail(d) {
+  return { id: d.id, league: d.competition.replace(/^Campionat[oi]\s+/i, '').toUpperCase(), home: d.teams[0] ? d.teams[0].name : '', away: d.teams[1] ? d.teams[1].name : '',
+    date: d.date, siteId: d.siteId, arena: d.site.replace(/\s+-\s+[^-]+\([A-Z]{2}\)\s*$/, ''), city: (/([^-]+\([A-Z]{2}\))\s*$/.exec(d.site) || [, ''])[1].trim(), score: d.score, status: d.status };
+}
+
+// ============================================================ Daten laden
+async function api(url) {
+  const res = await fetch(url, { cache: 'no-store' });
+  const j = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(j.error || `HTTP ${res.status}`);
+  return j;
+}
+const showError = (msg) => { $('#errors').innerHTML = msg ? `<div class="err">${esc(msg)}</div>` : ''; };
+
+async function loadEvents() {
+  if (loading) return; loading = true;
+  const [from, to] = seasonRange();
+  try {
+    const j = await api(`${API}/events?from=${from}&to=${to}`);
+    events = j.events.sort((a, b) => (a.date || '').localeCompare(b.date || '') || a.id - b.id);
+    showError('');
+    render();
+    await loadDetails();
+    lastUpdate = new Date();
+  } catch (e) {
+    showError('Die Spiele konnten nicht geladen werden. ' + e.message);
+  } finally { loading = false; stamp(); }
+}
+async function fetchDetails(ids, fresh) {
+  for (let i = 0; i < ids.length; i += 20) {
+    const j = await api(`${API}/matches?ids=${ids.slice(i, i + 20).join(',')}${fresh ? '&fresh=1' : ''}`);
+    for (const [id, d] of Object.entries(j.matches)) if (!d.error) details[id] = d;
+    render();
+  }
+}
+let detailsBusy = false, detailsAgain = false;
+async function loadDetails() {
+  if (detailsBusy) { detailsAgain = true; return; }
+  detailsBusy = true;
+  try { do { detailsAgain = false; await loadDetailsOnce(); } while (detailsAgain); } finally { detailsBusy = false; }
+}
+async function loadDetailsOnce() {
+  const now = Date.now();
+  const live = events.filter((m) => m.status === 'live' || m.status === 'due').map((m) => m.id);
+  const r = route();
+  const prio = (m) => (r.type === 'match' && String(m.id) === r.id) || (r.type === 'team' && hasTeam(m, unslug(r.id))) || (r.type === 'arena' && String(m.siteId) === r.id) ? 0 : 1;
+  const missing = events.filter((m) => !details[m.id] && !live.includes(m.id))
+    .sort((a, b) => prio(a) - prio(b) || Math.abs(Date.parse(a.date) - now) - Math.abs(Date.parse(b.date) - now)).map((m) => m.id);
+  if (live.length) await fetchDetails(live, true);
+  if (missing.length) await fetchDetails(missing, false);
+}
+const stamp = () => { $('#stamp').textContent = lastUpdate ? 'aktualisiert ' + lastUpdate.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : ''; };
+setInterval(() => {
+  if (document.hidden) return;
+  tick++;
+  if (events.some((m) => isLive(m) || statusOf(m) === 'due') || tick % 4 === 0) loadEvents();
+}, 30000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && lastUpdate && Date.now() - lastUpdate > 30000) loadEvents(); });
+
+// ============================================================ Darstellung
+function render() {
+  const r = route();
+  $('#nav').hidden = r.type !== 'home';
+  const y = window.scrollY;
+  if (r.type === 'home') { renderLive(visible()); renderHome(visible()); }
+  else renderEntity(r);
+  window.scrollTo(0, y);
+  renderTabs(); renderFilters();
+  lastScores = Object.fromEntries(events.map((m) => [m.id, scoreOf(m)]).filter((x) => x[1]));
+  const n = nFavs(); $('#favCount').hidden = !n; $('#favCount').textContent = n;
+  updateTitle();
+}
+
+function renderLive(list) {
+  const live = list.filter(isLive);
+  let h = '';
+  if (live.length) h = `<div class="label live"><span class="pulse"></span>Auf dem Eis</div>` + live.map(liveCard).join('');
+  else {
+    const next = list.find((m) => statusOf(m) !== 'final' && (m.date || '') >= today());
+    if (next) {
+      const k = next.date.slice(0, 10), dn = dayName(k);
+      const towns = [...new Set(list.filter((m) => (m.date || '').startsWith(k)).map(town))].slice(0, 3).join(', ');
+      const when = k === today() ? 'heute ab ' + time(next) : dn.main === 'Morgen' ? 'morgen ab ' + time(next) : `am ${dn.main}, ${dn.sub}, ab ${time(next)}`;
+      h = `<div class="label">Auf dem Eis</div><div class="calm">${STONE}<p><b>Gerade ruht das Eis.</b>Nächste Partien ${when} Uhr in ${esc(towns)}.</p></div>`;
+    }
+  }
+  $('#liveArea').innerHTML = h;
+}
+
+function liveCard(m) {
+  const d = details[m.id], sc = scoreOf(m), [a, b] = teamsOf(m);
+  const tm = (i, name) => `<div class="tm"><i class="st ${stoneColor(d, i)}"></i><span class="nm">${esc(name)}</span><span class="sc">${sc ? sc[i] : '–'}</span></div>`;
+  const where = [titleCase(m.league), town(m), d && d.sheet ? d.sheet.replace('Pista', 'Bahn') : ''].filter(Boolean).join(' · ');
+  return `<article class="livecard m ${open.has(m.id) ? 'open' : ''}" data-id="${m.id}">
+    <div class="top"><span>${isFav(m) ? '<span class="fav">★</span> ' : ''}${esc(where)}</span><b>${endLabel(d)}</b></div>
+    <div class="mr ${changedScore(m) ? 'flash' : ''}" data-toggle="${m.id}" role="button" tabindex="0" style="padding:0;display:block">${tm(0, a)}${tm(1, b)}${endTable(d, true)}</div>
+    ${open.has(m.id) ? more(m, true) : ''}
+  </article>`;
+}
+
+function renderHome(list) {
+  const t = today();
+  let h = '';
+  if (prefs.tab === 'plan') {
+    const up = list.filter((m) => !isLive(m) && statusOf(m) !== 'final' && (m.date || '').slice(0, 10) >= t);
+    const limit = isoDay(addDays(new Date(), 30));
+    const shown = showAll.plan ? up : up.filter((m) => m.date.slice(0, 10) <= limit);
+    h = grouped(shown, false) || empty('Keine Spiele geplant', 'In den nächsten Wochen steht nichts im Kalender.');
+    if (shown.length < up.length) h += `<button class="btn ghost" data-all="plan">Alle ${up.length} Spiele der Saison anzeigen</button>`;
+  } else if (prefs.tab === 'results') {
+    const res = list.filter((m) => statusOf(m) === 'final');
+    const limit = isoDay(addDays(new Date(), -30));
+    const shown = showAll.results ? res : res.filter((m) => m.date.slice(0, 10) >= limit);
+    h = grouped(shown, true) || empty('Noch keine Ergebnisse', 'In den letzten Wochen wurde nichts gespielt.');
+    if (shown.length < res.length) h += `<button class="btn ghost" data-all="results">Ältere Ergebnisse anzeigen</button>`;
+  } else {
+    if (!nFavs()) h = empty('Noch keine Favoriten', 'Öffne ein Spiel und markiere Teams, Spieler:innen, Arenen oder das Spiel selbst mit ☆. Hier findest du sie dann wieder.');
+    else {
+      h = favLinks();
+      const mine = list.filter((m) => !isLive(m) && isFav(m));
+      const up = mine.filter((m) => statusOf(m) !== 'final');
+      const done = mine.filter((m) => statusOf(m) === 'final');
+      if (up.length) h += `<div class="label">Als Nächstes</div>` + grouped(up.slice(0, 12), false);
+      if (done.length) h += `<div class="label">Zuletzt</div>` + grouped(done.slice(-12), true);
+    }
+  }
+  $('#list').innerHTML = h;
+}
+
+function favLinks() {
+  const items = [
+    ...Object.entries(favs.teams).map(([k, v]) => [link.team(v), v]),
+    ...Object.entries(favs.players).map(([k, v]) => [link.player(v), v]),
+    ...Object.entries(favs.arenas).map(([k, v]) => [link.arena(k), shortArena(v)]),
+  ];
+  return items.length ? `<div class="label">Folge ich</div><div class="acts" style="display:flex;flex-wrap:wrap;gap:8px">${items.map(([href, l]) => `<a class="pill" href="${href}">${esc(l)}</a>`).join('')}</div>` : '';
+}
+
+const empty = (title, text) => `<div class="empty">${STONE}<b>${title}</b>${text}</div>`;
+
+// Tag → Arena → Bewerb
+function grouped(ms, desc, opts = {}) {
+  const days = new Map();
+  for (const m of ms) { const k = (m.date || '').slice(0, 10); if (!days.has(k)) days.set(k, []); days.get(k).push(m); }
+  const keys = [...days.keys()]; if (desc) keys.reverse();
+  return keys.map((k) => {
+    const dn = dayName(k);
+    const venues = new Map();
+    for (const m of days.get(k)) { const v = m.siteId || m.arena; if (!venues.has(v)) venues.set(v, []); venues.get(v).push(m); }
+    let h = `<h2 class="day">${dn.main}<small>${dn.sub}</small></h2>`;
+    for (const [, vm] of venues) {
+      const m0 = vm[0], on = m0.siteId && favs.arenas[m0.siteId];
+      if (!opts.noVenue) {
+        h += `<div class="venue"><span class="vs">${m0.siteId ? `<a href="${link.arena(m0.siteId)}">` : ''}<b>${esc(town(m0) || shortArena(m0.arena))}</b> · ${esc(shortArena(m0.arena))}${m0.siteId ? '</a>' : ''}</span>`
+          + (m0.siteId ? `<button class="star ${on ? 'on' : ''}" data-fav="arenas" data-key="${m0.siteId}" data-label="${esc(m0.arena)}" aria-label="Arena merken">${on ? '★' : '☆'}</button>` : '') + '</div>';
+      }
+      const comps = new Map();
+      for (const m of vm) { if (!comps.has(m.league)) comps.set(m.league, []); comps.get(m.league).push(m); }
+      h += '<div class="box">';
+      for (const [c, cm] of comps) {
+        h += `<div class="comp">${esc(titleCase(c))}</div>`;
+        const sorted = cm.slice().sort((x, y) => (x.date || '').localeCompare(y.date || ''));
+        h += (desc ? sorted.reverse() : sorted).map((m) => (opts.focus ? focusRow(m, opts.focus(m)) : row(m))).join('');
+      }
+      h += '</div>';
+    }
+    return h;
+  }).join('');
+}
+
+function row(m) {
+  const d = details[m.id], st = statusOf(m), sc = scoreOf(m), [a, b] = teamsOf(m), isOpen = open.has(m.id);
+  const win = st === 'final' && sc ? (sc[0] > sc[1] ? 0 : sc[1] > sc[0] ? 1 : -1) : -1;
+  const tm = (i, name) => {
+    const k = teamKey(name), on = favs.teams[k];
+    return `<div class="tm ${win < 0 ? '' : win === i ? 'win' : 'lose'}"><i class="st ${stoneColor(d, i)}"></i>`
+      + (isOpen ? `<a class="nm tl" href="${link.team(name)}">${esc(name)}</a><button class="star ${on ? 'on' : ''}" data-fav="teams" data-key="${esc(k)}" data-label="${esc(name)}" aria-label="Team merken">${on ? '★' : '☆'}</button>`
+        : `<span class="nm">${esc(name)}</span>${on ? '<span class="fav">★</span>' : ''}`)
+      + `<span class="sc">${sc ? sc[i] : ''}</span></div>`;
+  };
+  return `<div class="m ${isOpen ? 'open' : ''}" data-id="${m.id}">
+    <div class="mr ${changedScore(m) ? 'flash' : ''}" data-toggle="${m.id}" role="button" tabindex="0" aria-expanded="${isOpen}">
+      <span class="time">${time(m)}</span><div class="teams">${tm(0, a)}${tm(1, b)}</div>
+    </div>${isOpen ? more(m, false) : ''}</div>`;
+}
+
+// Zeile aus Sicht eines Teams: nur Gegner und eigenes Ergebnis
+function focusRow(m, idx) {
+  if (idx < 0) return row(m);
+  const d = details[m.id], st = statusOf(m), sc = scoreOf(m), names = teamsOf(m), isOpen = open.has(m.id);
+  const opp = names[1 - idx];
+  const res = st === 'final' && sc ? (sc[idx] > sc[1 - idx] ? 'S' : sc[idx] < sc[1 - idx] ? 'N' : 'U') : '';
+  return `<div class="m ${isOpen ? 'open' : ''}" data-id="${m.id}">
+    <div class="mr ${changedScore(m) ? 'flash' : ''}" data-toggle="${m.id}" role="button" tabindex="0" aria-expanded="${isOpen}">
+      <span class="time">${m.date ? shortDate(m.date) + '<br>' + time(m) : ''}</span>
+      <div class="teams"><div class="tm"><i class="st ${stoneColor(d, idx)}"></i><span class="vsl">gegen</span><i class="st ${stoneColor(d, 1 - idx)}"></i>`
+      + (isOpen ? `<a class="nm tl" href="${link.team(opp)}">${esc(opp)}</a>` : `<span class="nm">${esc(opp)}</span>`)
+      + `${res ? `<span class="res ${res}" title="${{ S: 'Sieg', N: 'Niederlage', U: 'Unentschieden' }[res]}">${res}</span>` : ''}<span class="sc">${sc ? `${sc[idx]}<span class="vsl"> : </span>${sc[1 - idx]}` : ''}</span></div></div>
+    </div>${isOpen ? more(m, false) : ''}</div>`;
+}
+
+function lineupHtml(d) {
+  return '<div class="lineup">' + d.teams.map((t, i) => `<div class="col"><i class="st ${stoneColor(d, i)}" title="${esc(t.name)}"></i>${t.lineup.map((p, n) => {
+    const k = playerKey(p.name), on = favs.players[k];
+    return `<div class="pl"><i>${/Alternate/.test(p.role) ? 'E' : n + 1}</i><span><a class="tl" href="${link.player(p.name)}">${esc(p.name)}</a>${p.skip ? '<em>SKIP</em>' : ''}</span><button class="star ${on ? 'on' : ''}" data-fav="players" data-key="${esc(k)}" data-label="${esc(p.name)}" aria-label="Spieler:in merken">${on ? '★' : '☆'}</button></div>`;
+  }).join('')}</div>`).join('') + '</div>';
+}
+
+function more(m, live) {
+  const d = details[m.id];
+  if (!d) return '<div class="more"><span class="spin"></span></div>';
+  const bits = [];
+  if (d.sheet && !live) bits.push(esc(d.sheet.replace('Pista', 'Bahn')));
+  if (d.start) bits.push(`${esc(d.start)}${d.end ? '–' + esc(d.end) : ''} Uhr`);
+  if (d.round) bits.push(esc(d.round.replace(/(\d+)\s*turno/i, '$1. Runde')));
+  const hasLineup = d.teams.some((t) => t.lineup.length);
+  const on = favs.matches[m.id];
+  let h = `<div class="more">${live ? '' : endTable(d, false)}<div class="acts">${bits.map((x) => `<span>${x}</span>`).join('')}`
+    + (hasLineup ? `<button class="lnk" data-lineup="${m.id}">${lineupOpen.has(m.id) ? 'Aufstellung ausblenden' : 'Aufstellung'}</button>` : '')
+    + `<a href="${link.match(m.id)}">Spielseite</a>`
+    + `<button class="star ${on ? 'on' : ''}" data-fav="matches" data-key="${m.id}" data-label="${esc(matchLabel(m))}" aria-label="Spiel merken">${on ? '★' : '☆'}</button></div>`;
+  if (hasLineup && lineupOpen.has(m.id)) h += lineupHtml(d);
+  return h + '</div>';
+}
+const matchLabel = (m) => { const [a, b] = teamsOf(m); return `${a} – ${b} (${shortDate(m.date)})`; };
+
+// ------------------------------------------------------------ Detailseiten
+function entHead(kind, title, sub, favType, favKey, favLabel) {
+  const on = favs[favType][favKey];
+  return `<div class="ent"><a class="back" href="#/">← Übersicht</a><div class="kind">${kind}</div><h2>${esc(title)}</h2>${sub ? `<div class="sub">${sub}</div>` : ''}
+    <div class="acts"><button class="pill ${on ? 'on' : ''}" data-fav="${favType}" data-key="${esc(favKey)}" data-label="${esc(favLabel)}">${on ? '★ Gemerkt' : '☆ Merken'}</button><button class="pill" data-share>Link teilen</button></div></div>`;
+}
+function entLists(ms, opts = {}) {
+  const live = ms.filter(isLive), up = ms.filter((m) => !isLive(m) && statusOf(m) !== 'final'), done = ms.filter((m) => statusOf(m) === 'final');
+  let h = '';
+  if (live.length) h += `<div class="label live"><span class="pulse"></span>Auf dem Eis</div>` + live.map(liveCard).join('');
+  if (up.length) h += `<div class="label">Als Nächstes</div>` + grouped(up, false, opts);
+  if (done.length) h += `<div class="label">Ergebnisse</div>` + grouped(done, true, opts);
+  return h;
+}
+const loadingNote = () => { const n = events.filter((m) => !details[m.id]).length; return n ? `<div class="empty"><span class="spin"></span> Lade Spieldaten … noch ${n}</div>` : ''; };
+
+function renderEntity(r) {
+  let head = '', body = '';
+  if (r.type === 'match') {
+    const id = Number(r.id), d = details[id];
+    let m = events.find((e) => e.id === id) || (d && eventFromDetail(d));
+    if (!m) { if (!d) requestMatch(id); head = `<div class="ent"><a class="back" href="#/">← Übersicht</a></div>`; body = `<div class="empty"><span class="spin"></span></div>`; }
+    else {
+      const [a, b] = teamsOf(m), sc = scoreOf(m), st = statusOf(m);
+      const dn = m.date ? dayName(m.date.slice(0, 10)) : { main: '', sub: '' };
+      const round = d && d.round ? ' · ' + d.round.replace(/(\d+)\s*turno/i, '$1. Runde') : '';
+      head = entHead('Spiel', titleCase(m.league) + round, `${esc(dn.main)}, ${esc(dn.sub)}, ${esc(time(m))} Uhr · <a href="${link.arena(m.siteId)}">${esc(shortArena(m.arena))}</a>`, 'matches', String(id), matchLabel(m));
+      const win = st === 'final' && sc ? (sc[0] > sc[1] ? 0 : sc[1] > sc[0] ? 1 : -1) : -1;
+      const tm = (i, name) => `<div class="tm ${win < 0 ? '' : win === i ? 'win' : 'lose'}"><i class="st ${stoneColor(d, i)}"></i><a class="nm tl" href="${link.team(name)}">${esc(name)}</a><span class="sc">${sc ? sc[i] : ''}</span></div>`;
+      body = `<div class="label ${st === 'live' ? 'live' : ''}">${st === 'live' ? '<span class="pulse"></span>Auf dem Eis' : st === 'final' ? 'Endstand' : 'Geplant'}</div>
+        <article class="livecard matchpage"><div class="top"><span>${d && d.sheet ? esc(d.sheet.replace('Pista', 'Bahn')) : ''}${d && d.start ? ` · ${esc(d.start)}${d.end ? '–' + esc(d.end) : ''} Uhr` : ''}</span><b>${st === 'live' ? endLabel(d) : ''}</b></div>
+        ${tm(0, a)}${tm(1, b)}${d ? endTable(d, st === 'live') : '<span class="spin"></span>'}
+        ${d && d.teams.some((t) => t.lineup.length) ? lineupHtml(d) : ''}
+        <div class="more" style="padding:12px 0 0"><div class="acts">${d && d.officials.length ? `<span>Schiedsrichter: ${d.officials.map((o) => esc(o.name)).join(', ')}</span>` : ''}<a href="https://www.fisg.it/match/?id=${id}" target="_blank" rel="noopener">fisg.it ↗</a></div></div></article>`;
+      if (!d) requestMatch(id);
+    }
+  } else if (r.type === 'team') {
+    const key = unslug(r.id);
+    const ms = events.filter((m) => hasTeam(m, key));
+    const name = ms.length ? teamsOf(ms[0]).find((n) => teamKey(n) === key) || ms[0].home : favs.teams[key] || titleCase(key);
+    const comps = [...new Set(ms.map((m) => titleCase(m.league)))].join(', ');
+    head = entHead('Team', name, `${esc(comps)}${comps ? ' · ' : ''}${ms.length} Spiele in dieser Saison`, 'teams', key, name);
+    const focus = (m) => teamsOf(m).findIndex((n) => teamKey(n) === key);
+    body = entLists(ms, { focus }) || (events.length ? empty('Keine Spiele', 'Dieses Team hat in dieser Saison keine Spiele.') : '<div class="empty"><span class="spin"></span></div>');
+  } else if (r.type === 'arena') {
+    const ms = events.filter((m) => String(m.siteId) === r.id);
+    const m0 = ms[0];
+    const name = m0 ? shortArena(m0.arena) : shortArena(favs.arenas[r.id] || 'Arena');
+    head = entHead('Arena', name, m0 ? `${esc(m0.city)} · ${ms.length} Spiele in dieser Saison` : '', 'arenas', r.id, m0 ? m0.arena : name);
+    body = entLists(ms, { noVenue: true }) || (events.length ? empty('Keine Spiele', 'Hier wird in dieser Saison nicht gespielt.') : '<div class="empty"><span class="spin"></span></div>');
+  } else if (r.type === 'player') {
+    const key = unslug(r.id);
+    const ms = events.filter((m) => hasPlayer(m, key));
+    let name = favs.players[key] || titleCase(key); const teams = new Set();
+    for (const m of ms) for (const t of details[m.id].teams) for (const p of t.lineup) if (playerKey(p.name) === key) { name = p.name; teams.add(t.name); }
+    const tl = [...teams].map((t) => `<a href="${link.team(t)}">${esc(t)}</a>`).join(', ');
+    head = entHead('Spieler:in', name, `${tl}${tl ? ' · ' : ''}${ms.length} Spiele in dieser Saison`, 'players', key, name);
+    const focus = (m) => details[m.id] ? details[m.id].teams.findIndex((t) => t.lineup.some((p) => playerKey(p.name) === key)) : -1;
+    body = entLists(ms, { focus }) + loadingNote();
+    if (!body) body = empty('Keine Spiele gefunden', 'In den Aufstellungen dieser Saison taucht der Name nicht auf.');
+  }
+  $('#liveArea').innerHTML = head;
+  $('#list').innerHTML = body;
+}
+
+const requested = new Set();
+function requestMatch(id) {
+  if (requested.has(id)) return; requested.add(id);
+  api(`${API}/matches?ids=${id}`).then((j) => { if (!j.matches[id].error) { details[id] = j.matches[id]; render(); } }).catch((e) => showError(e.message));
+}
+
+function renderTabs() { document.querySelectorAll('nav button').forEach((b) => b.setAttribute('aria-selected', b.dataset.tab === prefs.tab)); }
+function renderFilters() {
+  const lg = [...new Set(events.map((m) => m.league).concat(prefs.leagues))].filter(Boolean).sort();
+  const lh = lg.map((l) => `<button class="chip" data-league="${esc(l)}" aria-pressed="${prefs.leagues.includes(l)}">${esc(titleCase(l))}</button>`).join('');
+  if ($('#leagues').dataset.h !== lh) { $('#leagues').innerHTML = lh; $('#leagues').dataset.h = lh; }
+  const ar = new Map();
+  events.forEach((m) => m.siteId && ar.set(String(m.siteId), `${town(m)} · ${shortArena(m.arena)}`));
+  if (prefs.arena && !ar.has(prefs.arena)) ar.set(prefs.arena, favs.arenas[prefs.arena] || 'Arena');
+  const ah = '<option value="">Alle Orte</option>' + [...ar].sort((a, b) => a[1].localeCompare(b[1]))
+    .map(([id, n]) => `<option value="${id}" ${prefs.arena === id ? 'selected' : ''}>${esc(n)}</option>`).join('');
+  if ($('#arena').dataset.h !== ah) { $('#arena').innerHTML = ah; $('#arena').dataset.h = ah; }
+  const active = prefs.leagues.length || prefs.arena || $('#q').value.trim();
+  $('#btnSearch').classList.toggle('on', !!active);
+}
+
+function toast(msg) {
+  const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
+  document.body.appendChild(t); setTimeout(() => t.remove(), 2200);
+}
+async function share() {
+  const url = location.href, title = document.title;
+  if (navigator.share) { try { await navigator.share({ title, url }); return; } catch { /* abgebrochen */ } }
+  try { await navigator.clipboard.writeText(url); toast('Link kopiert'); } catch { prompt('Link:', url); }
+}
+function updateTitle() {
+  const h = $('.ent h2'), r = route();
+  const t = r.type === 'match' && $('.matchpage') ? [...document.querySelectorAll('.matchpage .tm .nm')].map((x) => x.textContent).join(' – ') : h && h.textContent;
+  document.title = t ? `${t} · Curling Live` : 'Curling Live · Italia';
+}
+
+// ============================================================ Favoriten & Konto (Supabase)
+const KIND = { teams: 'team', arenas: 'arena', players: 'player', matches: 'match' };
+const TYPE = { team: 'teams', arena: 'arenas', player: 'players', match: 'matches' };
+let user = null, channel = null;
+const sync = { state: sb ? 'syncing' : 'local', msg: '', notice: '' };
+function setSync(state, msg = '') { sync.state = state; sync.msg = msg; renderFavs(); }
+
+async function toggleFav(type, key, label) {
+  const had = !!favs[type][key];
+  if (had) delete favs[type][key]; else favs[type][key] = label;
+  saveFavs(); render(); renderFavs();
+  if (!sb || !user) return;
+  const { error } = had
+    ? await sb.from('favorites').delete().match({ user_id: user.id, kind: KIND[type], key })
+    : await sb.from('favorites').upsert({ user_id: user.id, kind: KIND[type], key, label: label || '' });
+  if (error) setSync('error', 'Nicht gespeichert: ' + error.message);
+}
+async function pullFavs() {
+  const { data, error } = await sb.from('favorites').select('kind,key,label');
+  if (error) throw error;
+  favs = EMPTY_FAVS();
+  for (const r of data) if (TYPE[r.kind]) favs[TYPE[r.kind]][r.key] = r.label;
+  saveFavs(); render(); renderFavs();
+}
+async function pushLocalFavs() {
+  const rows = Object.entries(KIND).flatMap(([t, k]) => Object.entries(favs[t] || {}).map(([key, label]) => ({ user_id: user.id, kind: k, key, label: label || '' })));
+  if (!rows.length) return;
+  const { error } = await sb.from('favorites').upsert(rows, { onConflict: 'user_id,kind,key', ignoreDuplicates: true });
+  if (error) throw error;
+}
+async function onSession(session) {
+  const u = session ? session.user : null;
+  if (u && user && u.id === user.id) { user = u; renderFavs(); return; }
+  user = u; sync.notice = '';
+  if (channel) { sb.removeChannel(channel); channel = null; }
+  if (!user) { renderFavs(); return; }
+  setSync('syncing');
+  try {
+    if (localStorage.getItem(LS.owner) !== user.id) await pushLocalFavs();
+    localStorage.setItem(LS.owner, user.id);
+    await pullFavs();
+    channel = sb.channel('favorites-' + user.id)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'favorites', filter: `user_id=eq.${user.id}` }, () => pullFavs().catch(() => {}))
+      .subscribe();
+    setSync('ok');
+  } catch (e) { setSync('error', e.message || String(e)); }
+}
+async function initSync() {
+  if (!sb) return;
+  sb.auth.onAuthStateChange((_e, s) => { setTimeout(() => onSession(s), 0); });
+  const { data } = await sb.auth.getSession();
+  if (!data.session) {
+    const { error } = await sb.auth.signInAnonymously();
+    if (error) setSync('error', 'Anmeldung nicht möglich: ' + error.message);
+  }
+}
+const redirectTo = () => location.origin + location.pathname;
+async function connectEmail(email) {
+  sync.notice = '<span class="spin"></span>'; renderFavs();
+  let { error } = await sb.auth.updateUser({ email }, { emailRedirectTo: redirectTo() });
+  if (!error) sync.notice = `Bestätigungslink an <b>${esc(email)}</b> gesendet.`;
+  else if (error.code === 'email_exists' || /already/i.test(error.message)) {
+    ({ error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: false, emailRedirectTo: redirectTo() } }));
+    sync.notice = error ? esc(error.message) : `Anmeldelink an <b>${esc(email)}</b> gesendet. Die Favoriten von diesem Gerät werden übernommen.`;
+  } else sync.notice = esc(error.message);
+  renderFavs();
+}
+async function signOut() {
+  favs = EMPTY_FAVS(); saveFavs();
+  localStorage.removeItem(LS.owner); sync.notice = '';
+  await sb.auth.signOut();
+  await sb.auth.signInAnonymously();
+  render();
+}
+function renderFavs() {
+  const list = (type, title, href, text) => {
+    const items = Object.entries(favs[type] || {}).sort((a, b) => a[1].localeCompare(b[1]));
+    return `<h3>${title}</h3>${items.length
+      ? items.map(([k, v]) => `<div class="li"><a href="${href(k, v)}" data-close>${esc(text ? text(v) : v)}</a><button data-unfav="${type}" data-key="${esc(k)}" aria-label="Entfernen">×</button></div>`).join('')
+      : '<div class="li muted">Noch keine</div>'}`;
+  };
+  let acct;
+  if (!sb) acct = '<div class="card">Favoriten werden nur in diesem Browser gespeichert.</div>';
+  else {
+    const st = { syncing: '<span class="spin"></span> Wird synchronisiert …', error: esc(sync.msg) }[sync.state] || '';
+    acct = `<div class="card">${st ? `<div class="status ${sync.state}">${st}</div>` : ''}`;
+    if (user && !user.is_anonymous) acct += `Angemeldet als <b>${esc(user.email)}</b>.<br><button class="lnk" id="btnSignOut" style="margin-top:8px">Abmelden</button>`;
+    else acct += `<b>Auf allen Geräten</b><br>Mit deiner E-Mail-Adresse bekommst du einen Anmeldelink. Sonst gelten die Favoriten nur auf diesem Gerät.
+      <form id="emailForm"><input type="email" id="email" required placeholder="name@beispiel.it" autocomplete="email"><button class="btn" type="submit">Senden</button></form>`;
+    if (sync.notice) acct += `<div style="margin-top:10px">${sync.notice}</div>`;
+    acct += '</div>';
+  }
+  $('#favBody').innerHTML = list('teams', 'Teams', (k, v) => link.team(v))
+    + list('players', 'Spieler:innen', (k, v) => link.player(v))
+    + list('arenas', 'Arenen', (k) => link.arena(k), shortArena)
+    + list('matches', 'Spiele', (k) => link.match(k))
+    + '<h3>Konto</h3>' + acct;
+}
+
+// ============================================================ Bedienung
+function toggleMatch(id) {
+  open.has(id) ? open.delete(id) : open.add(id);
+  render();
+  if (open.has(id) && !details[id]) requestMatch(id);
+}
+document.addEventListener('click', (e) => {
+  if (e.target.closest('a[href^="#"]')) { if (e.target.closest('[data-close]')) $('#sheet').classList.remove('open'); return; }
+  if (e.target.closest('a')) return;
+  const el = e.target.closest('button, [data-toggle], [data-close]');
+  if (!el) return;
+  const ds = el.dataset;
+  if (ds.fav) return toggleFav(ds.fav, ds.key, ds.label);
+  if (ds.unfav) return toggleFav(ds.unfav, ds.key);
+  if (ds.share !== undefined) return share();
+  if (ds.lineup) { const id = Number(ds.lineup); lineupOpen.has(id) ? lineupOpen.delete(id) : lineupOpen.add(id); render(); return; }
+  if (ds.toggle) return toggleMatch(Number(ds.toggle));
+  if (ds.tab) { prefs.tab = ds.tab; savePrefs(); render(); return; }
+  if (ds.all) { showAll[ds.all] = true; render(); return; }
+  if (ds.league !== undefined) { const i = prefs.leagues.indexOf(ds.league); i >= 0 ? prefs.leagues.splice(i, 1) : prefs.leagues.push(ds.league); savePrefs(); render(); return; }
+  if (ds.close !== undefined) { $('#sheet').classList.remove('open'); return; }
+  if (el.id === 'btnSignOut') signOut();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') $('#sheet').classList.remove('open');
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset && e.target.dataset.toggle) { e.preventDefault(); toggleMatch(Number(e.target.dataset.toggle)); }
+});
+document.addEventListener('submit', (e) => { if (e.target.id === 'emailForm') { e.preventDefault(); connectEmail($('#email').value.trim()); } });
+window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); if (events.length) loadDetails(); });
+$('#btnFavs').onclick = () => { renderFavs(); $('#sheet').classList.add('open'); };
+$('#btnSearch').onclick = () => { const p = $('#panel'); p.hidden = !p.hidden; if (!p.hidden) { if (route().type !== 'home') location.hash = '#/'; $('#q').focus(); } };
+$('#arena').onchange = (e) => { prefs.arena = e.target.value; savePrefs(); render(); };
+$('#reset').onclick = () => { prefs.leagues = []; prefs.arena = ''; $('#q').value = ''; savePrefs(); render(); };
+let qt; $('#q').oninput = () => { clearTimeout(qt); qt = setTimeout(render, 150); };
+window.addEventListener('storage', (e) => { if (e.key === LS.favs) { favs = Object.assign(EMPTY_FAVS(), JSON.parse(e.newValue || '{}')); render(); } });
+
+// ============================================================ Start
+favs = Object.assign(EMPTY_FAVS(), favs);
+if ((!CFG.supabaseUrl || /DEIN-PROJEKT/.test(CFG.supabaseUrl)) && !CFG.functionsUrl) showError('Bitte in config.js die Supabase-URL und den Publishable Key eintragen.');
+else { render(); loadEvents(); }
+initSync().catch((e) => setSync('error', e.message));
+</script>
+</body>
+</html>
