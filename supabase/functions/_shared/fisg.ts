@@ -160,11 +160,22 @@ export function nowLocalIso(): string { // Ortszeit Italien als "YYYY-MM-DDTHH:M
 }
 export const minutesBetween = (a: string, b: string): number => (Date.parse(b + ':00Z') - Date.parse(a + ':00Z')) / 60000;
 
+// Spiel laut Spielbericht vorbei, auch wenn FISG (noch) keine Endzeit eingetragen hat:
+// aufgegeben (X in einem End), oder alle Ends gespielt und kein Gleichstand.
+export function isOver(d: any): boolean {
+  const [a, b] = d?.teams || [];
+  if (!a || !b) return false;
+  if ([...a.ends, ...b.ends].some((e: string) => /^x$/i.test(String(e).trim()))) return true;
+  if (!d.endCount || d.playedEnds < d.endCount || a.total == null || b.total == null) return false;
+  // Bei Gleichstand nach dem letzten End folgt ein Zusatzend; dessen Punkte zählen in "Finale" mit.
+  return a.total !== b.total;
+}
+
 export function status(m: any, d?: any): string {
   const now = nowLocalIso();
   const since = m.date ? minutesBetween(m.date, now) : -1e9; // Minuten seit geplantem Beginn
   if (d) {
-    if (d.end) return 'final';
+    if (d.end || isOver(d)) return 'final';
     if (d.start && since < 8 * 60) return 'live';
     if (d.start || d.playedEnds > 0) return since < 8 * 60 ? 'live' : 'final';
   }

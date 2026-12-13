@@ -74,13 +74,23 @@ nav button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--red)}
 .livecard .sc{font-size:30px;min-width:40px}
 
 /* ---------- Spielzeilen */
-.venue{display:flex;align-items:baseline;gap:8px;margin:14px 2px 8px;color:var(--muted);font-size:14px}
-.venue b{color:var(--ink);font-weight:600}
-.venue .vs{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+nav button.haslive::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--red);margin-left:6px;vertical-align:middle;animation:ring 1.8s infinite}
+.lsd{margin:14px 0 4px;padding-top:12px;border-top:1px solid var(--line)}
+.lsdh{font:600 10.5px/1 system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);margin-bottom:8px}
+.lsdh small{letter-spacing:0;text-transform:none;font-weight:400;margin-left:6px}
+.lsdr{display:flex;align-items:center;gap:10px;padding:4px 0;font-size:14px;color:var(--muted)}
+.lsdr .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lsdr .lv{font-variant-numeric:tabular-nums}
+.lsdr.best{color:var(--ink);font-weight:600}
+.lsdr .st{display:inline-block}
+.lg{margin:16px 2px 8px;color:var(--ink);font-weight:600;font-size:15px}
+.vn{display:flex;align-items:center;gap:8px;padding:12px 16px 2px;color:var(--muted);font-size:13px}
+.vn b{color:var(--ink);font-weight:600}
+.vn a{color:inherit}
+.vn .vs{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m+.vn{border-top:1px solid var(--line);margin-top:0}
 .box{background:var(--surface);border-radius:16px;overflow:hidden;box-shadow:0 1px 2px rgba(19,41,75,.06)}
-.comp{font:600 10.5px/1 system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);padding:14px 16px 2px}
 .m+.m{border-top:1px solid var(--line)}
-.comp+.m{border-top:0}
 .mr{display:flex;align-items:center;gap:14px;padding:11px 16px;cursor:pointer;outline:0}
 .mr:focus-visible{background:var(--ice)}
 .time{width:42px;flex:none;font-size:13px;color:var(--faint);font-variant-numeric:tabular-nums}
@@ -154,7 +164,7 @@ footer .hog{height:2px;background:linear-gradient(90deg,transparent,var(--red) 2
 .pill.on{border-color:var(--gold);color:var(--gold)}
 .tl{color:inherit}
 .tl:hover{text-decoration:underline}
-.venue a{color:inherit}
+
 .matchpage .lineup{margin-top:14px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--surface);padding:8px 16px;border-radius:999px;font-size:14px;z-index:40}
 
@@ -207,7 +217,8 @@ footer .hog{height:2px;background:linear-gradient(90deg,transparent,var(--red) 2
       <button class="reset" id="reset">Zurücksetzen</button>
     </div>
     <nav role="tablist" id="nav">
-      <button role="tab" data-tab="plan">Spielplan</button>
+      <button role="tab" data-tab="today">Heute</button>
+      <button role="tab" data-tab="plan">Demnächst</button>
       <button role="tab" data-tab="results">Ergebnisse</button>
       <button role="tab" data-tab="mine">Meine</button>
     </nav>
@@ -234,7 +245,7 @@ footer .hog{height:2px;background:linear-gradient(90deg,transparent,var(--red) 2
 <script>
 'use strict';
 // ============================================================ Konfiguration & Zustand
-const LS = { favs: 'cl.favs.v1', prefs: 'cl.prefs.v3', owner: 'cl.favs.owner' };
+const LS = { favs: 'cl.favs.v1', prefs: 'cl.prefs.v4', owner: 'cl.favs.owner' };
 const CFG = window.CURLING_CONFIG || {};
 const SB_URL = String(CFG.supabaseUrl || '').replace(/\/$/, '');
 const API = (CFG.functionsUrl ? String(CFG.functionsUrl).replace(/\/$/, '') : SB_URL ? SB_URL + '/functions/v1' : '') + '/fisg';
@@ -243,7 +254,7 @@ const sb = SB_URL && CFG.supabaseKey && window.supabase ? window.supabase.create
 const EMPTY_FAVS = () => ({ teams: {}, arenas: {}, players: {}, matches: {} });
 const load = (k, d) => { try { return Object.assign(d, JSON.parse(localStorage.getItem(k)) || {}); } catch { return d; } };
 let favs = load(LS.favs, EMPTY_FAVS());
-const prefs = load(LS.prefs, { tab: 'plan', leagues: [], arena: '' });
+const prefs = load(LS.prefs, { tab: 'today', leagues: [], arena: '' });
 const saveFavs = () => localStorage.setItem(LS.favs, JSON.stringify(favs));
 const savePrefs = () => localStorage.setItem(LS.prefs, JSON.stringify(prefs));
 
@@ -294,7 +305,14 @@ function route() {
 }
 
 // ============================================================ Spiele
-const statusOf = (m) => (details[m.id] && details[m.id].status) || m.status;
+// Spiel laut Spielbericht vorbei (wie isOver in der Edge Function): aufgegeben (X) oder alle Ends gespielt ohne Gleichstand
+function isOver(d) {
+  const [a, b] = (d && d.teams) || [];
+  if (!a || !b) return false;
+  if ([...a.ends, ...b.ends].some((e) => /^x$/i.test(String(e).trim()))) return true;
+  return !!d.endCount && d.playedEnds >= d.endCount && a.total != null && b.total != null && a.total !== b.total;
+}
+const statusOf = (m) => { const d = details[m.id]; return d && (d.end || isOver(d)) ? 'final' : m.status; };
 const scoreOf = (m) => (details[m.id] && details[m.id].score) || m.score;
 const isLive = (m) => statusOf(m) === 'live';
 const teamsOf = (m) => { const d = details[m.id]; return [d && d.teams[0] ? d.teams[0].name : m.home, d && d.teams[1] ? d.teams[1].name : m.away]; };
@@ -346,6 +364,18 @@ function endTable(d, live) {
     h += `<td class="sum">${t.total ?? (live ? t.ends.reduce((s, v) => s + (Number(v) || 0), 0) : '')}</td></tr>`;
   });
   return h + '</tbody></table>';
+}
+// Last Stone Draw: FISG trägt die Messung in die Spalte "Stones" ein, "LSD" bleibt meist leer
+function lsdBlock(d) {
+  if (!d || d.teams.length !== 2) return '';
+  const val = (t) => { const v = parseFloat(String(t.lsd || t.stones || '').replace(',', '.')); return Number.isFinite(v) && v > 0 ? v : null; }; // 0.00 = noch nicht gemessen
+  const v = d.teams.map(val);
+  if (v.every((x) => !x)) return '';
+  const best = v[0] != null && v[1] != null && v[0] !== v[1] ? (v[0] < v[1] ? 0 : 1) : -1;
+  const fmt = (x) => (x == null ? '–' : x.toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 2 }) + ' cm');
+  return `<div class="lsd"><div class="lsdh">Last Stone Draw <small>kleiner ist besser</small></div>`
+    + d.teams.map((t, k) => `<div class="lsdr ${best === k ? 'best' : ''}"><i class="st ${stoneColor(d, k)}"></i><span class="nm">${esc(t.name)}</span><span class="lv">${fmt(v[k])}</span></div>`).join('')
+    + '</div>';
 }
 const endLabel = (d) => (d && d.playedEnds ? (d.playedEnds >= d.endCount ? 'ZUSATZEND' : `END ${d.playedEnds + 1}`) : 'LÄUFT');
 
@@ -414,7 +444,7 @@ function render() {
   const r = route();
   $('#nav').hidden = r.type !== 'home';
   const y = window.scrollY;
-  if (r.type === 'home') { renderLive(visible()); renderHome(visible()); }
+  if (r.type === 'home') { if (prefs.tab === 'today') renderLive(visible()); else $('#liveArea').innerHTML = ''; renderHome(visible()); }
   else renderEntity(r);
   window.scrollTo(0, y);
   renderTabs(); renderFilters();
@@ -434,7 +464,7 @@ function renderLive(list) {
       const towns = [...new Set(list.filter((m) => (m.date || '').startsWith(k)).map(town))].slice(0, 3).join(', ');
       const when = k === today() ? 'heute ab ' + time(next) : dn.main === 'Morgen' ? 'morgen ab ' + time(next) : `am ${dn.main}, ${dn.sub}, ab ${time(next)}`;
       h = `<div class="label">Auf dem Eis</div><div class="calm">${STONE}<p><b>Gerade ruht das Eis.</b>Nächste Partien ${when} Uhr in ${esc(towns)}.</p></div>`;
-    }
+    } else h = `<div class="label">Auf dem Eis</div><div class="calm">${STONE}<p><b>Gerade ruht das Eis.</b>In dieser Saison sind keine weiteren Spiele geplant.</p></div>`;
   }
   $('#liveArea').innerHTML = h;
 }
@@ -453,14 +483,20 @@ function liveCard(m) {
 function renderHome(list) {
   const t = today();
   let h = '';
-  if (prefs.tab === 'plan') {
-    const up = list.filter((m) => !isLive(m) && statusOf(m) !== 'final' && (m.date || '').slice(0, 10) >= t);
+  if (prefs.tab === 'today') {
+    const td = list.filter((m) => !isLive(m) && (m.date || '').slice(0, 10) === t);
+    const later = td.filter((m) => statusOf(m) !== 'final'), done = td.filter((m) => statusOf(m) === 'final');
+    if (later.length) h += `<div class="label">Heute noch</div>` + grouped(later, false, { noDay: true });
+    if (done.length) h += `<div class="label">Heute beendet</div>` + grouped(done, true, { noDay: true });
+    if (!td.length && !list.some(isLive)) h = '';
+  } else if (prefs.tab === 'plan') {
+    const up = list.filter((m) => !isLive(m) && statusOf(m) !== 'final' && (m.date || '').slice(0, 10) > t);
     const limit = isoDay(addDays(new Date(), 30));
     const shown = showAll.plan ? up : up.filter((m) => m.date.slice(0, 10) <= limit);
     h = grouped(shown, false) || empty('Keine Spiele geplant', 'In den nächsten Wochen steht nichts im Kalender.');
     if (shown.length < up.length) h += `<button class="btn ghost" data-all="plan">Alle ${up.length} Spiele der Saison anzeigen</button>`;
   } else if (prefs.tab === 'results') {
-    const res = list.filter((m) => statusOf(m) === 'final');
+    const res = list.filter((m) => statusOf(m) === 'final' && (m.date || '').slice(0, 10) < t);
     const limit = isoDay(addDays(new Date(), -30));
     const shown = showAll.results ? res : res.filter((m) => m.date.slice(0, 10) >= limit);
     h = grouped(shown, true) || empty('Noch keine Ergebnisse', 'In den letzten Wochen wurde nichts gespielt.');
@@ -492,26 +528,22 @@ const empty = (title, text) => `<div class="empty">${STONE}<b>${title}</b>${text
 
 // Tag → Arena → Bewerb
 function grouped(ms, desc, opts = {}) {
-  const days = new Map();
-  for (const m of ms) { const k = (m.date || '').slice(0, 10); if (!days.has(k)) days.set(k, []); days.get(k).push(m); }
-  const keys = [...days.keys()]; if (desc) keys.reverse();
+  // Tag → Meisterschaft → Ort
+  const by = (list, key) => { const g = new Map(); for (const m of list) { const k = key(m); if (!g.has(k)) g.set(k, []); g.get(k).push(m); } return g; };
+  const days = by(ms, (m) => (m.date || '').slice(0, 10));
+  const keys = [...days.keys()].sort(); if (desc) keys.reverse();
   return keys.map((k) => {
     const dn = dayName(k);
-    const venues = new Map();
-    for (const m of days.get(k)) { const v = m.siteId || m.arena; if (!venues.has(v)) venues.set(v, []); venues.get(v).push(m); }
-    let h = `<h2 class="day">${dn.main}<small>${dn.sub}</small></h2>`;
-    for (const [, vm] of venues) {
-      const m0 = vm[0], on = m0.siteId && favs.arenas[m0.siteId];
-      if (!opts.noVenue) {
-        h += `<div class="venue"><span class="vs">${m0.siteId ? `<a href="${link.arena(m0.siteId)}">` : ''}<b>${esc(town(m0) || shortArena(m0.arena))}</b> · ${esc(shortArena(m0.arena))}${m0.siteId ? '</a>' : ''}</span>`
-          + (m0.siteId ? `<button class="star ${on ? 'on' : ''}" data-fav="arenas" data-key="${m0.siteId}" data-label="${esc(m0.arena)}" aria-label="Arena merken">${on ? '★' : '☆'}</button>` : '') + '</div>';
-      }
-      const comps = new Map();
-      for (const m of vm) { if (!comps.has(m.league)) comps.set(m.league, []); comps.get(m.league).push(m); }
-      h += '<div class="box">';
-      for (const [c, cm] of comps) {
-        h += `<div class="comp">${esc(titleCase(c))}</div>`;
-        const sorted = cm.slice().sort((x, y) => (x.date || '').localeCompare(y.date || ''));
+    let h = opts.noDay ? '' : `<h2 class="day">${dn.main}<small>${dn.sub}</small></h2>`;
+    for (const [c, cm] of by(days.get(k), (m) => m.league)) {
+      h += `<div class="lg">${esc(titleCase(c))}</div><div class="box">`;
+      for (const [, vm] of by(cm, (m) => m.siteId || m.arena)) {
+        const m0 = vm[0], on = m0.siteId && favs.arenas[m0.siteId];
+        if (!opts.noVenue) {
+          h += `<div class="vn"><span class="vs">${m0.siteId ? `<a href="${link.arena(m0.siteId)}">` : ''}<b>${esc(town(m0) || shortArena(m0.arena))}</b> · ${esc(shortArena(m0.arena))}${m0.siteId ? '</a>' : ''}</span>`
+            + (m0.siteId ? `<button class="star ${on ? 'on' : ''}" data-fav="arenas" data-key="${m0.siteId}" data-label="${esc(m0.arena)}" aria-label="Arena merken">${on ? '★' : '☆'}</button>` : '') + '</div>';
+        }
+        const sorted = vm.slice().sort((x, y) => (x.date || '').localeCompare(y.date || ''));
         h += (desc ? sorted.reverse() : sorted).map((m) => (opts.focus ? focusRow(m, opts.focus(m)) : row(m))).join('');
       }
       h += '</div>';
@@ -607,7 +639,7 @@ function renderEntity(r) {
       const tm = (i, name) => `<div class="tm ${win < 0 ? '' : win === i ? 'win' : 'lose'}"><i class="st ${stoneColor(d, i)}"></i><a class="nm tl" href="${link.team(name)}">${esc(name)}</a><span class="sc">${sc ? sc[i] : ''}</span></div>`;
       body = `<div class="label ${st === 'live' ? 'live' : ''}">${st === 'live' ? '<span class="pulse"></span>Auf dem Eis' : st === 'final' ? 'Endstand' : 'Geplant'}</div>
         <article class="livecard matchpage"><div class="top"><span>${d && d.sheet ? esc(d.sheet.replace('Pista', 'Bahn')) : ''}${d && d.start ? ` · ${esc(d.start)}${d.end ? '–' + esc(d.end) : ''} Uhr` : ''}</span><b>${st === 'live' ? endLabel(d) : ''}</b></div>
-        ${tm(0, a)}${tm(1, b)}${d ? endTable(d, st === 'live') : '<span class="spin"></span>'}
+        ${tm(0, a)}${tm(1, b)}${d ? endTable(d, st === 'live') + lsdBlock(d) : '<span class="spin"></span>'}
         ${d && d.teams.some((t) => t.lineup.length) ? lineupHtml(d) : ''}
         <div class="more" style="padding:12px 0 0"><div class="acts">${d && d.officials.length ? `<span>Schiedsrichter: ${d.officials.map((o) => esc(o.name)).join(', ')}</span>` : ''}<a href="https://www.fisg.it/match/?id=${id}" target="_blank" rel="noopener">fisg.it ↗</a></div></div></article>`;
       if (!d) requestMatch(id);
@@ -647,7 +679,13 @@ function requestMatch(id) {
   api(`${API}/matches?ids=${id}`).then((j) => { if (!j.matches[id].error) { details[id] = j.matches[id]; render(); } }).catch((e) => showError(e.message));
 }
 
-function renderTabs() { document.querySelectorAll('nav button').forEach((b) => b.setAttribute('aria-selected', b.dataset.tab === prefs.tab)); }
+function renderTabs() {
+  const live = visible().some(isLive);
+  document.querySelectorAll('nav button').forEach((b) => {
+    b.setAttribute('aria-selected', b.dataset.tab === prefs.tab);
+    if (b.dataset.tab === 'today') b.classList.toggle('haslive', live);
+  });
+}
 function renderFilters() {
   const lg = [...new Set(events.map((m) => m.league).concat(prefs.leagues))].filter(Boolean).sort();
   const lh = lg.map((l) => `<button class="chip" data-league="${esc(l)}" aria-pressed="${prefs.leagues.includes(l)}">${esc(titleCase(l))}</button>`).join('');
